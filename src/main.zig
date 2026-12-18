@@ -8,7 +8,13 @@ const build_options = @import("build_options");
 const client = toolkit.client;
 const raster = toolkit.raster;
 const Store = toolkit.store.Store;
+const c = @import("c");
+const ui = toolkit.ui;
 const Tray = @import("tray.zig").Tray;
+const Icons = @import("icons.zig").Icons;
+const GLibLoop = @import("glib_loop.zig").GLibLoop;
+const Watcher = @import("watcher.zig").Watcher;
+const Host = @import("host.zig").Host;
 
 const gpa = std.heap.c_allocator;
 
@@ -50,9 +56,33 @@ fn run(init: std.process.Init) !void {
         .pkgdatadir = build_options.pkgdatadir,
         .pkgconfdir = build_options.pkgconfdir,
     });
+    const env = init.environ_map;
+    const home = store.home();
+    // The fonts and colours of the menus and tooltips.
+    const cfg = toolkit.gtk_settings.fontConfig(gpa, init.io, env, home) orelse ui.FontConfig{};
+    const lib = try gpa.create(toolkit.font.Library);
+    lib.* = try toolkit.font.Library.init(gpa, .{});
+    const u = try gpa.create(ui.Context);
+    u.* = try ui.Context.init(gpa, lib, cfg);
+    u.theme.palette = .withAccent(ui.readAccent(gpa, init.io, env));
+    const icons = try gpa.create(Icons);
+    icons.* = .init(init.io, env, home);
+
     const disp = try client.Display.connect();
     const tray = try gpa.create(Tray);
-    try tray.init(disp, readTheme(&store) orelse try toolkit.theme.Theme.initDefaults(gpa));
+    try tray.init(disp, readTheme(&store) orelse try toolkit.theme.Theme.initDefaults(gpa), u, icons);
+
+    // The session bus, where programs publish their tray icons: the
+    // watcher, when the session has none, and the host.
+    const loop = try gpa.create(GLibLoop);
+    try loop.attach(disp);
+    if (c.g_bus_get_sync(c.G_BUS_TYPE_SESSION, null, null)) |conn| {
+        const watcher = try gpa.create(Watcher);
+        try watcher.start(conn);
+        const host = try gpa.create(Host);
+        try host.start(conn, .{ .ctx = tray, .changed = Tray.itemsChanged });
+        tray.attach(host, conn);
+    } else std.log.warn("no session bus: the tray will stay empty", .{});
     disp.run();
 }
 
@@ -92,4 +122,9 @@ const Loader = struct {
 
 test {
     _ = @import("layout.zig");
+    _ = @import("watcher.zig");
+    _ = @import("icons.zig");
+    _ = @import("host.zig");
+    _ = @import("dbusmenu.zig");
+    _ = @import("tray.zig");
 }

@@ -1,6 +1,12 @@
 const std = @import("std");
 const wstk_build = @import("wstk");
 
+/// Libraries the tray links (pkg-config) beyond wstk's: GIO, for the
+/// session bus (StatusNotifierItem and com.canonical.dbusmenu).
+const system_libs = [_][]const u8{
+    "gio-2.0",
+};
+
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
@@ -26,6 +32,7 @@ pub fn build(b: *std.Build) void {
     });
     wstk_build.addIncludes(wstk, tc);
     tc.addIncludePath(protocols.include);
+    for (system_libs) |lib| tc.linkSystemLibrary(lib, .{});
     const c_mod = tc.createModule();
 
     // WayStep's data and global defaults, where the tray reads the
@@ -51,6 +58,7 @@ pub fn build(b: *std.Build) void {
             .{ .name = "toolkit", .module = toolkit },
         },
     });
+    for (system_libs) |lib| mod.linkSystemLibrary(lib, .{});
     for (protocols.glue) |g| mod.addCSourceFile(.{ .file = g });
     const exe = b.addExecutable(.{ .name = "waystep-tray", .root_module = mod });
     b.installArtifact(exe);
