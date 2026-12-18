@@ -18,7 +18,25 @@ work here:
   the tray draws it as a WayStep menu.
 - Programs that only know the old X tray (XEmbed) reach it through KDE's
   `xembedsniproxy`, which turns their icons into StatusNotifierItems
-  under Xwayland.
+  under Xwayland. The tray does not start it; run it with the session
+  if you use such programs.
+
+When no StatusNotifierWatcher is running, the tray runs one. When one
+is, such as Plasma's or another tray's, the tray uses it, and it takes
+over if that one goes.
+
+Each icon is drawn from the program's icon name in your icon theme (or
+in the program's own icon folder), else from the pixels it sends.
+Passive icons are hidden; an icon that needs attention shows its
+attention picture and a red dot. Resting the pointer on an icon shows
+its tooltip.
+
+- A left click activates the program, or opens its menu if the icon is
+  only a menu.
+- A middle click runs its secondary action.
+- A right click opens its menu, or asks the program to show its own when
+  it has none over D-Bus.
+- The wheel scrolls it, such as a volume icon's volume.
 
 The tray is a Wayland program built with wstk. It takes its tiles
 through `waystep-dock-v1` (`protocol/waystep-dock-v1.xml` in WayStep's
@@ -29,10 +47,13 @@ around them.
 
 ## Status
 
-This is a scaffold. The tray draws its tiles and empty wells and resizes
-for the number of icons, but does not host StatusNotifierItems yet, so it
-shows no icons. WayStep does not implement `waystep-dock-v1` yet either;
-until it does, the tray opens as a small window instead.
+The tray hosts StatusNotifierItems and draws them on its tiles. On a
+WayStep without `waystep-dock-v1` it opens as a small window instead.
+
+In the Dock, two things wait on WayStep: it does not yet move pop-ups
+back on screen, so menus and tooltips at the screen's edge are cut off,
+and it gives the Dock's items no keyboard, so the menus' keys (Escape,
+the arrows) do not reach them there.
 
 ## Building
 
@@ -41,10 +62,17 @@ zig build
 zig build test
 ```
 
-It needs Zig 0.17.1, wstk (fetched by `build.zig.zon`; build against a
-checkout with `zig build --fork=../wstk`) and WayStep's tree at
-`../waystep` for the protocol. `scripts/capture.sh` runs it in a headless
-WayStep and captures the screen to `.amp/in/artifacts/`.
+It needs Zig 0.17.1, GIO, wstk (fetched by `build.zig.zon`; build
+against a checkout with `zig build --fork=../wstk`) and WayStep's tree
+at `../waystep` for the protocol. `scripts/capture.sh` runs it in a
+headless WayStep on a private session bus and captures the screen to
+`.amp/in/artifacts/`. With `scripts/sni-scenario.sh` it also publishes
+test icons (`scripts/sni-test-items.py`, which needs PyGObject), clicks
+them and checks what they were told:
+
+```sh
+scripts/capture.sh sni scripts/sni-scenario.sh
+```
 
 ## Starting with the session
 
