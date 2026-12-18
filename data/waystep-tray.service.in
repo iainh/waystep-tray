@@ -1,0 +1,13 @@
+[Unit]
+Description=WayStep system tray
+Documentation=https://github.com/iainh/waystep-tray
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=@bindir@/waystep-tray
+Restart=on-failure
+Slice=session.slice
+
+[Install]
+WantedBy=waystep-session.target

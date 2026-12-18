@@ -1,0 +1,10 @@
+//! Build settings. build.zig fills this in with the install locations
+//! once it knows the prefix.
+
+/// The version in build.zig.zon.
+pub const version = "@version@";
+/// WayStep's data directory: Themes, Styles, Pixmaps.
+/// $WAYSTEP_PKGDATADIR overrides it.
+pub const pkgdatadir = "@pkgdatadir@";
+/// WayStep's global defaults. $WAYSTEP_PKGCONFDIR overrides it.
+pub const pkgconfdir = "@pkgconfdir@";

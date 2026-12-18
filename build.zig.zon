@@ -1,0 +1,24 @@
+.{
+    .name = .waystep_tray,
+    .version = "0.1.0",
+    .fingerprint = 0xdfcd07d66c6e5f29,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        // WayStep's tree, for the dock protocol (waystep-dock-v1).
+        .waystep = .{ .path = "../waystep" },
+        // wstk, the WayStep Toolkit. To build against a local checkout,
+        // run zig build --fork=../wstk.
+        .wstk = .{
+            .url = "git+https://github.com/iainh/wstk?ref=v0.2.4#6f318e8a24cc4d0b3fb40c1b0634b93c2e97f0ed",
+            .hash = "wstk-0.2.4--GnrreQzFgCQ_vF7HO4WptmmJd3hSEHG6mFawzbOnEkM",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "data",
+        "COPYING",
+        "README.md",
+    },
+}
