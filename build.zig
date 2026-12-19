@@ -10,18 +10,12 @@ const system_libs = [_][]const u8{
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    // WayStep's tree, for the dock protocol it defines.
-    const waystep = b.dependency("waystep", .{ .target = target, .optimize = optimize });
     // wstk, the WayStep Toolkit: widgets, text, raster images, defaults
-    // domains and themes, built from its source tree.
+    // domains and themes, built from its source tree. It also generates
+    // the Dock protocol (waystep-dock-v1) the tray takes its tiles with.
     const wstk = b.dependency("wstk", .{ .target = target, .optimize = optimize });
     const datadir = b.option([]const u8, "datadir", "Data directory, relative to the prefix (default: share)") orelse "share";
     const sysconfdir = b.option([]const u8, "sysconfdir", "Configuration directory, relative to the prefix (default: etc)") orelse "etc";
-
-    // The protocol the tray uses beyond wstk's.
-    const protocols = wstk_build.clientProtocols(b, &.{
-        .{ waystep.path("protocol/waystep-dock-v1.xml"), "waystep-dock-v1" },
-    });
 
     // One "c" module for the tray and the toolkit, so both see the same
     // C types.
@@ -31,7 +25,6 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     wstk_build.addIncludes(wstk, tc);
-    tc.addIncludePath(protocols.include);
     for (system_libs) |lib| tc.linkSystemLibrary(lib, .{});
     const c_mod = tc.createModule();
 
@@ -59,7 +52,6 @@ pub fn build(b: *std.Build) void {
         },
     });
     for (system_libs) |lib| mod.linkSystemLibrary(lib, .{});
-    for (protocols.glue) |g| mod.addCSourceFile(.{ .file = g });
     const exe = b.addExecutable(.{ .name = "waystep-tray", .root_module = mod });
     b.installArtifact(exe);
 

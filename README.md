@@ -39,9 +39,9 @@ its tooltip.
 - The wheel scrolls it, such as a volume icon's volume.
 
 The tray is a Wayland program built with wstk. It takes its tiles
-through `waystep-dock-v1` (`protocol/waystep-dock-v1.xml` in WayStep's
-tree): it asks for as many tiles as its icons need, and WayStep grants
-them in the Dock and gives their size. It draws the tiles with the
+through `waystep-dock-v1` (`protocol/waystep-dock-v1.xml` in wstk,
+which WayStep implements): it asks for as many tiles as its icons
+need, and WayStep grants them in the Dock and gives their size. It draws the tiles with the
 IconBack texture from your WindowMaker domain, so they match the tiles
 around them.
 
@@ -57,12 +57,10 @@ zig build
 zig build test
 ```
 
-It needs Zig 0.17.1, GIO, wstk and WayStep's tree, for the protocol.
-`build.zig.zon` fetches both; build against checkouts with
-`zig build --fork=../wstk --fork=../waystep`. WayStep's build looks
-for wlroots 0.20, so it must be installed even though the tray does
-not link it. `scripts/capture.sh` runs it in a
-headless WayStep on a private session bus and captures the screen to
+It needs Zig 0.17.1, GIO and wstk, which `build.zig.zon` fetches and
+which generates the Dock protocol's client code; build against a
+checkout with `zig build --fork=../wstk`. `scripts/capture.sh` runs
+it in a headless WayStep on a private session bus and captures the screen to
 `.amp/in/artifacts/`; `WAYSTEP=DIR` runs the WayStep built in another
 tree. With `scripts/sni-scenario.sh` it also publishes
 test icons (`scripts/sni-test-items.py`, which needs PyGObject), clicks

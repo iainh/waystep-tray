@@ -4,11 +4,11 @@ WayStep's system tray: a Zig 0.17.1 Wayland program built with wstk
 (../wstk) that lives in WayStep's Dock. Licence: GPL-2.0-or-later, like
 WayStep.
 
-It takes its tiles through waystep-dock-v1, which WayStep's tree
-(../waystep/protocol/waystep-dock-v1.xml) defines; a change to the
-protocol belongs there. build.zig.zon pins a released wstk and a
-pushed WayStep commit; `zig build --fork=../wstk --fork=../waystep`
-builds against the checkouts instead.
+It takes its tiles through waystep-dock-v1, which wstk
+(../wstk/protocol/waystep-dock-v1.xml) defines and generates the client
+code for, and WayStep (../waystep) implements; a change to the protocol
+belongs in wstk. build.zig.zon pins a released wstk;
+`zig build --fork=../wstk` builds against the checkout instead.
 
 ## File safety (mandatory)
 
