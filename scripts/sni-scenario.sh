@@ -25,10 +25,8 @@ click $x0 $y1 2    # battery: SecondaryActivate
 click $x1 $y0 3    # volume has no menu: ContextMenu
 click $x0 $y0 3    # network: its dbusmenu
 "$CTL" capture "$ART/$TRAY_NAME-menu.png" >/dev/null
-# A click elsewhere closes it. (WayStep gives the Dock's items no
-# keyboard, so Escape does not reach the menu there yet.)
-click 600 600 1
-sleep 2.5
+"$CTL" key Escape >/dev/null
+sleep 3
 "$CTL" capture "$ART/$TRAY_NAME-later.png" >/dev/null
 
 "$TRAY" >"$TMP/tray2.log" 2>&1 &
@@ -49,7 +47,7 @@ check "left click activates" "Activate volume" "$LOG"
 check "middle click is the secondary action" "SecondaryActivate battery" "$LOG"
 check "right click without a menu asks for the program's" "ContextMenu volume" "$LOG"
 check "right click opens the dbusmenu" "Event network 0 opened" "$LOG"
-check "a click elsewhere closes it" "Event network 0 closed" "$LOG"
+check "Escape closes it" "Event network 0 closed" "$LOG"
 check "the second tray uses the running watcher" "info(watcher): using the StatusNotifierWatcher already running" "$TMP/tray2.log"
 check "and takes it over" "info(watcher): running the StatusNotifierWatcher" "$TMP/tray2.log"
 if [ "$(grep -cx registered "$LOG")" = 2 ]; then

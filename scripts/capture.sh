@@ -4,9 +4,10 @@
 #
 # Usage: [OUTPUTS=1024x768] scripts/capture.sh [NAME [SCENARIO]]
 #
-# Needs a built WayStep beside this tree (../waystep/zig-out) and a built
-# tray (zig build). Runs WayStep with a fresh HOME under dbus-run-session.
-# The capture goes to .amp/in/artifacts/NAME.png (default tray.png).
+# Needs a built WayStep beside this tree (../waystep/zig-out, or the tree
+# $WAYSTEP names) and a built tray (zig build). Runs WayStep with a
+# fresh HOME under dbus-run-session. The capture goes to
+# .amp/in/artifacts/NAME.png (default tray.png).
 #
 # SCENARIO is a shell file sourced inside the session once the tray has
 # started, instead of the single capture. It may use $CTL (waystepctl),
@@ -15,7 +16,7 @@
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-WS=$(cd "$ROOT/../waystep" && pwd)
+WS=$(cd "${WAYSTEP:-$ROOT/../waystep}" && pwd)
 ART=$ROOT/.amp/in/artifacts
 CTL=$WS/zig-out/bin/waystepctl
 TRAY=$ROOT/zig-out/bin/waystep-tray

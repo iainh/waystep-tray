@@ -50,11 +50,6 @@ around them.
 The tray hosts StatusNotifierItems and draws them on its tiles. On a
 WayStep without `waystep-dock-v1` it opens as a small window instead.
 
-In the Dock, two things wait on WayStep: it does not yet move pop-ups
-back on screen, so menus and tooltips at the screen's edge are cut off,
-and it gives the Dock's items no keyboard, so the menus' keys (Escape,
-the arrows) do not reach them there.
-
 ## Building
 
 ```sh
@@ -66,7 +61,8 @@ It needs Zig 0.17.1, GIO, wstk (fetched by `build.zig.zon`; build
 against a checkout with `zig build --fork=../wstk`) and WayStep's tree
 at `../waystep` for the protocol. `scripts/capture.sh` runs it in a
 headless WayStep on a private session bus and captures the screen to
-`.amp/in/artifacts/`. With `scripts/sni-scenario.sh` it also publishes
+`.amp/in/artifacts/`; `WAYSTEP=DIR` runs the WayStep built in another
+tree. With `scripts/sni-scenario.sh` it also publishes
 test icons (`scripts/sni-test-items.py`, which needs PyGObject), clicks
 them and checks what they were told:
 
