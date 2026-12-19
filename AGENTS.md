@@ -6,8 +6,9 @@ WayStep.
 
 It takes its tiles through waystep-dock-v1, which WayStep's tree
 (../waystep/protocol/waystep-dock-v1.xml) defines; a change to the
-protocol belongs there. build.zig.zon pins a released wstk;
-`zig build --fork=../wstk` builds against the checkout instead.
+protocol belongs there. build.zig.zon pins a released wstk and a
+pushed WayStep commit; `zig build --fork=../wstk --fork=../waystep`
+builds against the checkouts instead.
 
 ## File safety (mandatory)
 

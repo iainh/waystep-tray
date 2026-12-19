@@ -57,9 +57,11 @@ zig build
 zig build test
 ```
 
-It needs Zig 0.17.1, GIO, wstk (fetched by `build.zig.zon`; build
-against a checkout with `zig build --fork=../wstk`) and WayStep's tree
-at `../waystep` for the protocol. `scripts/capture.sh` runs it in a
+It needs Zig 0.17.1, GIO, wstk and WayStep's tree, for the protocol.
+`build.zig.zon` fetches both; build against checkouts with
+`zig build --fork=../wstk --fork=../waystep`. WayStep's build looks
+for wlroots 0.20, so it must be installed even though the tray does
+not link it. `scripts/capture.sh` runs it in a
 headless WayStep on a private session bus and captures the screen to
 `.amp/in/artifacts/`; `WAYSTEP=DIR` runs the WayStep built in another
 tree. With `scripts/sni-scenario.sh` it also publishes

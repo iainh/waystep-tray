@@ -4,8 +4,12 @@
     .fingerprint = 0xdfcd07d66c6e5f29,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
-        // WayStep's tree, for the dock protocol (waystep-dock-v1).
-        .waystep = .{ .path = "../waystep" },
+        // WayStep's tree, for the dock protocol (waystep-dock-v1). To
+        // build against a local checkout, run zig build --fork=../waystep.
+        .waystep = .{
+            .url = "git+https://github.com/iainh/waystep#665297c72b685e04f5f23f09917b989a54a4c19c",
+            .hash = "waystep-0.1.0-QgoUj20uTgAFtA1frEd_24-T0foR-J0KtY7vWH62gadQ",
+        },
         // wstk, the WayStep Toolkit. To build against a local checkout,
         // run zig build --fork=../wstk.
         .wstk = .{
