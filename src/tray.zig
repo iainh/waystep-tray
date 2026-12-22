@@ -45,8 +45,10 @@ pub const Tray = struct {
     /// The fonts and colours of the menus and tooltips.
     ui: *ui.Context,
     icons: *Icons,
-    /// IconBack at the tile size, or null when it did not render.
+    /// IconBack at the tile size and the output's scale, or null when it
+    /// did not render.
     tile_image: ?*raster.Image = null,
+    tile_scale: f32 = 1,
     item: ?*c.struct_waystep_dock_item_v1 = null,
     tile_size: i32 = 64,
     orientation: layout.Orientation = .vertical,
@@ -138,7 +140,7 @@ pub const Tray = struct {
     fn renderTile(t: *Tray) void {
         if (t.tile_image) |img| img.release();
         t.theme.icon_size = @intCast(t.tile_size);
-        t.tile_image = t.theme.renderIconTile() catch null;
+        t.tile_image = t.theme.renderIconTileAt(t.tile_scale) catch null;
     }
 
     /// Where icon `i` is drawn: its well, less the well's bevel.
@@ -170,6 +172,11 @@ pub const Tray = struct {
         const t: *Tray = @ptrCast(@alignCast(ctx));
         const cv = p.canvas();
         const pal = &ui.Theme.Palette.default;
+        // The bevel is as fine as the Dock's own tiles draw it.
+        if (p.scale != t.tile_scale) {
+            t.tile_scale = p.scale;
+            t.renderTile();
+        }
         for (0..t.tiles) |i| {
             const r = layout.tileRect(t.tile_size, t.orientation, @intCast(i));
             if (t.tile_image) |img| p.drawImage(cv, img, r) else {
