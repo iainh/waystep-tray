@@ -363,8 +363,14 @@ pub const Tray = struct {
         var split = std.mem.splitScalar(u8, body, '\n');
         while (split.next()) |line| {
             if (lines.items.len == 8) break;
-            const s = std.mem.trim(u8, line, " \t");
-            if (s.len > 0 and !std.mem.eql(u8, s, t.tip_title)) lines.append(a, s) catch break;
+            var s = std.mem.trim(u8, line, " \t");
+            if (std.mem.eql(u8, s, t.tip_title)) continue;
+            // A line too wide goes on under it.
+            while (s.len > 0 and lines.items.len < 8) {
+                const len = wrapAt(t.ui.theme.fonts.normal, s, max_tip_w);
+                lines.append(a, std.mem.trimEnd(u8, s[0..len], " ")) catch break;
+                s = std.mem.trimStart(u8, s[len..], " ");
+            }
         }
         t.tip_lines = lines.items;
         const th = &t.ui.theme;
@@ -463,6 +469,19 @@ fn shadeRect(cv: ui.Canvas, r: ui.Rect, col: ui.Color, alpha: u8) void {
     const x: f32 = @floatFromInt(r.x);
     const y: f32 = @floatFromInt(r.y);
     cv.box(x, y, x + @as(f32, @floatFromInt(r.w)), y + @as(f32, @floatFromInt(r.h)), .{ .fill = col, .fill_alpha = alpha, .edge = col, .edge_width = 0 });
+}
+
+/// How much of `s` goes on a line `w` wide: all of it, or up to the
+/// last space that fits, or all of a word wider than the line, which is
+/// cut where it is drawn.
+fn wrapAt(f: *toolkit.font.WMFont, s: []const u8, w: i32) usize {
+    var end: usize = 0;
+    while (end < s.len) {
+        const next = std.mem.indexOfScalarPos(u8, s, end + 1, ' ') orelse s.len;
+        if (end > 0 and ui.textWidth(f, s[0..next]) > w) break;
+        end = next;
+    }
+    return end;
 }
 
 /// `img` fitted into `r`, keeping its proportions, centred.
