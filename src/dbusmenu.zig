@@ -235,6 +235,20 @@ pub fn toItems(a: std.mem.Allocator, layout: ?*c.GVariant, icons: ?IconSource) !
     return out.items;
 }
 
+/// What is printed on the key X calls `name`, such as "," for "comma";
+/// `name` for the others.
+fn keySign(name: []const u8) []const u8 {
+    const signs = [_][2][]const u8{
+        .{ "comma", "," },         .{ "period", "." },            .{ "slash", "/" },     .{ "backslash", "\\" },
+        .{ "minus", "−" },
+        .{ "plus", "+" },          .{ "equal", "=" },             .{ "semicolon", ";" }, .{ "question", "?" },
+        .{ "bracketleft", "[" },   .{ "bracketright", "]" },      .{ "space", "Space" }, .{ "Return", "Enter" },
+        .{ "Page_Up", "Page Up" }, .{ "Page_Down", "Page Down" }, .{ "Escape", "Esc" },
+    };
+    for (signs) |s| if (std.mem.eql(u8, name, s[0])) return s[1];
+    return name;
+}
+
 /// An entry's shortcut (dbusmenu's aas, such as [["Control", "q"]]) as
 /// it is shown: "Ctrl+Q".
 fn shortcut(a: std.mem.Allocator, props: ?*c.GVariant) !?[]const u8 {
@@ -251,9 +265,14 @@ fn shortcut(a: std.mem.Allocator, props: ?*c.GVariant) !?[]const u8 {
             try out.appendSlice(a, "Ctrl");
         } else if (k.len == 1) {
             try out.append(a, std.ascii.toUpper(k[0]));
-        } else try out.appendSlice(a, k);
+        } else try out.appendSlice(a, keySign(k));
     }
     return out.items;
+}
+
+test keySign {
+    try std.testing.expectEqualStrings(",", keySign("comma"));
+    try std.testing.expectEqualStrings("F5", keySign("F5"));
 }
 
 test toItems {
