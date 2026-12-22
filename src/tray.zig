@@ -149,7 +149,9 @@ pub const Tray = struct {
     /// Where icon `i` is drawn: its well, less the well's bevel.
     fn iconRect(t: *const Tray, i: usize) ui.Rect {
         const w = layout.wellRect(t.tile_size, t.orientation, i);
-        const inset = @max(2, @divTrunc(w.w, 8));
+        // 22 pixels on WayStep's 64-pixel tile, the size tray icons are
+        // drawn at, so most need no scaling.
+        const inset = @max(2, @divTrunc(w.w, 13));
         return .{ .x = w.x + inset, .y = w.y + inset, .w = w.w - 2 * inset, .h = w.h - 2 * inset };
     }
 
