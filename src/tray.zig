@@ -65,6 +65,8 @@ pub const Tray = struct {
     /// for.
     menu_for: ?[]u8 = null,
     menu_at: [2]i32 = .{ 0, 0 },
+    /// The well whose icon's menu is open.
+    menu_well: ?usize = null,
     /// The well under the pointer, and the one a left or middle button
     /// went down on.
     hover: ?usize = null,
@@ -117,6 +119,7 @@ pub const Tray = struct {
         for (h.items.items) |it| if (it.loaded and it.status != .passive) t.items.append(gpa, it) catch {};
         // The wells may now hold other items.
         t.pressed = null;
+        t.menu_well = null;
         if (t.hover) |i| if (i >= t.items.items.len) t.setHover(null);
         if (t.tooltip != null) t.showTooltip();
         t.setItems(t.items.items.len);
@@ -186,7 +189,8 @@ pub const Tray = struct {
         }
         for (0..t.tiles * layout.per_tile) |i| {
             const well = layout.wellRect(t.tile_size, t.orientation, i);
-            const down = if (t.pressed) |pr| pr.index == i else false;
+            // Its menu holds an icon's well down, as it does a button.
+            const down = t.menu_well == i or if (t.pressed) |pr| pr.index == i else false;
             // Dark while pressed; lit under the pointer, as far as it holds
             // an icon.
             if (down) shadeRect(cv, well, .gray(0), 0x58) else if (t.hover == i) shadeRect(cv, well, .gray(0xff), 0x48);
@@ -291,17 +295,26 @@ pub const Tray = struct {
             .choose = menuChosen,
             .dismissed = menuDismissed,
         });
-        if (t.menus.isOpen()) t.menu_client.?.opened();
+        if (!t.menus.isOpen()) return;
+        t.menu_client.?.opened();
+        for (t.items.items, 0..) |it, i| if (std.mem.eql(u8, it.id, id)) t.holdWell(i);
     }
 
     fn menuChosen(ctx: *anyopaque, id: usize, _: ?[]const u8) void {
         const t: *Tray = @ptrCast(@alignCast(ctx));
         t.menu_client.?.clicked(id);
+        t.holdWell(null);
     }
 
     fn menuDismissed(ctx: *anyopaque) void {
         const t: *Tray = @ptrCast(@alignCast(ctx));
         t.menu_client.?.closed();
+        t.holdWell(null);
+    }
+
+    fn holdWell(t: *Tray, i: ?usize) void {
+        t.menu_well = i;
+        t.surface.redraw();
     }
 
     fn findItem(t: *Tray, id: []const u8) ?*Item {
