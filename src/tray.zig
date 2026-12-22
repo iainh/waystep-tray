@@ -188,6 +188,12 @@ pub const Tray = struct {
             const well = layout.wellRect(t.tile_size, t.orientation, i);
             const down = if (t.pressed) |pr| pr.index == i else false;
             if (down) cv.fill(well, pal.shade);
+            // Lit under the pointer, as far as it holds an icon.
+            if (!down and t.hover == i) {
+                const x: f32 = @floatFromInt(well.x);
+                const y: f32 = @floatFromInt(well.y);
+                cv.box(x, y, x + @as(f32, @floatFromInt(well.w)), y + @as(f32, @floatFromInt(well.h)), .{ .fill = pal.white, .fill_alpha = 0x48, .edge = pal.white, .edge_width = 0 });
+            }
             wellEdge(cv, well);
             if (i >= t.items.items.len) continue;
             const it = t.items.items[i];
@@ -308,6 +314,7 @@ pub const Tray = struct {
     fn setHover(t: *Tray, i: ?usize) void {
         if (i == t.hover) return;
         t.hover = i;
+        t.surface.redraw();
         t.hideTooltip();
         if (i != null and !t.menus.isOpen()) t.tooltip_timer = c.g_timeout_add(tooltip_delay_ms, onTooltipTimer, t);
     }
