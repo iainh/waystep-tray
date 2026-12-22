@@ -68,8 +68,12 @@ pub const Icons = struct {
             }
             if (ic.folderLookup(folder)) |l| if (l.find(name, px, &buf)) |p| if (load(p, px)) |img| return img;
         }
-        const p = ic.lookup.find(name, px, &buf) orelse return null;
-        return load(p, px);
+        if (ic.lookup.find(name, px, &buf)) |p| return load(p, px);
+        // Themes often have only one of an icon and its symbolic form.
+        const suffix = "-symbolic";
+        var nbuf: [256]u8 = undefined;
+        const other = if (std.mem.endsWith(u8, name, suffix)) name[0 .. name.len - suffix.len] else std.fmt.bufPrint(&nbuf, "{s}" ++ suffix, .{name}) catch return null;
+        return load(ic.lookup.find(other, px, &buf) orelse return null, px);
     }
 
     /// The themes in `folder`, which is an "icons" folder like
