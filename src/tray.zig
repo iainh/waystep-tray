@@ -379,7 +379,11 @@ pub const Tray = struct {
             .paint = paintTooltip,
             .input = tooltipInput,
             .close = tooltipClosed,
-        }, w, h, .{ .anchor = .{ well.x, well.y + well.h + 2, well.w, 1 } }, false) catch null;
+        }, w, h, if (t.orientation == .vertical)
+            // Beside the tiles, level with the icon, over none of the others.
+            .{ .anchor = .{ -4, well.y + @divTrunc(well.h - h, 2), t.tile_size + 8, 1 }, .beside = true, .end = true }
+        else
+            .{ .anchor = .{ well.x, well.y + well.h + 2, well.w, 1 } }, false) catch null;
     }
 
     const tip_pad = 5;
