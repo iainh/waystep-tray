@@ -187,17 +187,18 @@ pub const Tray = struct {
         for (0..t.tiles * layout.per_tile) |i| {
             const well = layout.wellRect(t.tile_size, t.orientation, i);
             const down = if (t.pressed) |pr| pr.index == i else false;
-            if (down) cv.fill(well, pal.shade);
-            // Lit under the pointer, as far as it holds an icon.
-            if (!down and t.hover == i) {
-                const x: f32 = @floatFromInt(well.x);
-                const y: f32 = @floatFromInt(well.y);
-                cv.box(x, y, x + @as(f32, @floatFromInt(well.w)), y + @as(f32, @floatFromInt(well.h)), .{ .fill = pal.white, .fill_alpha = 0x48, .edge = pal.white, .edge_width = 0 });
-            }
+            // Dark while pressed; lit under the pointer, as far as it holds
+            // an icon.
+            if (down) shadeRect(cv, well, .gray(0), 0x58) else if (t.hover == i) shadeRect(cv, well, .gray(0xff), 0x48);
             wellEdge(cv, well);
             if (i >= t.items.items.len) continue;
             const it = t.items.items[i];
-            const r = t.iconRect(i);
+            // Pushed in a pixel while pressed, as a button's icon is.
+            var r = t.iconRect(i);
+            if (down) {
+                r.x += 1;
+                r.y += 1;
+            }
             if (t.picture(it, .normal)) |img| p.drawImage(cv, img, fitRect(img, r));
             if (t.picture(it, .overlay)) |img| {
                 const half: ui.Rect = .{ .x = r.x + @divTrunc(r.w, 2), .y = r.y + @divTrunc(r.h, 2), .w = @divTrunc(r.w, 2), .h = @divTrunc(r.h, 2) };
