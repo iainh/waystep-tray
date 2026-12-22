@@ -188,7 +188,7 @@ pub const Tray = struct {
             const well = layout.wellRect(t.tile_size, t.orientation, i);
             const down = if (t.pressed) |pr| pr.index == i else false;
             if (down) cv.fill(well, pal.shade);
-            ui.look.relief(cv, pal, well, .sunken);
+            wellEdge(cv, well);
             if (i >= t.items.items.len) continue;
             const it = t.items.items[i];
             const r = t.iconRect(i);
@@ -422,6 +422,23 @@ pub const Tray = struct {
         t.orientation = std.enums.fromInt(layout.Orientation, o) orelse .vertical;
     }
 };
+
+/// A well's edge, a pixel wide: the tile darkened along the top and
+/// left and lightened along the bottom and right, so it takes the
+/// colour of whatever IconBack is.
+fn wellEdge(cv: ui.Canvas, r: ui.Rect) void {
+    shadeRect(cv, .{ .x = r.x, .y = r.y, .w = r.w, .h = 1 }, .gray(0), 0x70);
+    shadeRect(cv, .{ .x = r.x, .y = r.y + 1, .w = 1, .h = r.h - 1 }, .gray(0), 0x70);
+    shadeRect(cv, .{ .x = r.x + 1, .y = r.y + r.h - 1, .w = r.w - 1, .h = 1 }, .gray(0xff), 0x70);
+    shadeRect(cv, .{ .x = r.x + r.w - 1, .y = r.y + 1, .w = 1, .h = r.h - 2 }, .gray(0xff), 0x70);
+}
+
+/// `col` over `r`, covering `alpha` of 255 of what is there.
+fn shadeRect(cv: ui.Canvas, r: ui.Rect, col: ui.Color, alpha: u8) void {
+    const x: f32 = @floatFromInt(r.x);
+    const y: f32 = @floatFromInt(r.y);
+    cv.box(x, y, x + @as(f32, @floatFromInt(r.w)), y + @as(f32, @floatFromInt(r.h)), .{ .fill = col, .fill_alpha = alpha, .edge = col, .edge_width = 0 });
+}
 
 /// `img` fitted into `r`, keeping its proportions, centred.
 fn fitRect(img: *const raster.Image, r: ui.Rect) ui.Rect {
