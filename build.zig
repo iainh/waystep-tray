@@ -13,7 +13,7 @@ pub fn build(b: *std.Build) void {
     // wstk, the WayStep Toolkit: widgets, text, raster images, defaults
     // domains and themes, built from its source tree. It also generates
     // the Dock protocol (waystep-dock-v1) the tray takes its tiles with.
-    const wstk = b.dependency("wstk", .{ .target = target, .optimize = optimize });
+    const wstk = b.dependency("wstk", .{ .target = target, .optimize = optimize, .jpeg = true, .tiff = true, .webp = true, .svg = true });
     const datadir = b.option([]const u8, "datadir", "Data directory, relative to the prefix (default: share)") orelse "share";
     const sysconfdir = b.option([]const u8, "sysconfdir", "Configuration directory, relative to the prefix (default: etc)") orelse "etc";
 
